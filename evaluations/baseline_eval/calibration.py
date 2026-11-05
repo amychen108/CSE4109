@@ -23,6 +23,7 @@ def calibration(y, pred, proba, classes, bins=10):
     return table, ece, brier
 
 def main():
+    REPORTS.mkdir(parents=True, exist_ok=True)
     _, _, y, pred, proba, classes = predictions()
     table, ece, brier = calibration(y,pred,proba,classes)
     table.to_csv(REPORTS/'calibration_bins.csv',index=False)

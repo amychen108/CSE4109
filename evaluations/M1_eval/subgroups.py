@@ -11,7 +11,7 @@ def extract_demographics(df):
         info.str.extract(r"Age:\s*(\d+)", expand=False),
         errors="coerce"
     )
-    
+
     df["gender"] = (
         info.str.extract(r"Gender:\s*([^,]+)", expand=False)
         .str.strip()
@@ -35,7 +35,7 @@ def extract_demographics(df):
 
 
 def evaluate_subgroups(df, group_column):
-    """Calculate model performance for each demographic group."""
+
 
     rows = []
 
@@ -135,3 +135,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

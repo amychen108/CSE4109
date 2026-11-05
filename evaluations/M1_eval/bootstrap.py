@@ -11,10 +11,10 @@ def main():
         'accuracy': [],
         'macro_f1': [],
         'undertriage_rate': [],
-        'esi1_recall': [],            
-        'esi1_undertriage_rate': []    
+        'esi1_recall': [],
+        'esi1_undertriage_rate': []
     }
-    
+
     for _ in range(2000):
         ix = rng.integers(0, len(y), size=len(y))
         yt, yp = y[ix], pred[ix]
@@ -36,7 +36,7 @@ def main():
             scores['esi1_undertriage_rate'].append(
                 float(np.mean(yp[esi1_mask] > 1))
             )
-    esi1_mask = y == 1 
+    esi1_mask = y == 1
     point = {
         'accuracy': float(np.mean(y == pred)),
         'macro_f1': float(

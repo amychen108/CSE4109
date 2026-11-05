@@ -2,7 +2,7 @@
 import joblib
 import numpy as np
 import pandas as pd
-from common import ROOT, REPORTS
+from common import REPORTS, prepare_features, load_model, predict
 
 PAIRS=[
  ('Patient reports dyspnea and chest pain','I have chest pain and trouble breathing'),
@@ -13,10 +13,18 @@ PAIRS=[
 ]
 
 def main():
-    model=joblib.load(ROOT/'models'/'baseline_model.pkl')
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    model=load_model()
+
+    print('Synthetic context: age 45, male, WHITE, no recorded medications; normal vitals.')
     rows=[]
     for a,b in PAIRS:
-        labels=model.predict([a,b]); confidence=model.predict_proba([a,b]).max(axis=1)
+        raw = pd.DataFrame({'stay_id': [0, 0], 'HPI': [a, b],
+                            'patient_info': ['Age: 45, Gender: Male, Race: WHITE'] * 2,
+                            'initial_vitals': ['Temperature: 36.8, Heartrate: 80, resprate: 16, o2sat: 98, sbp: 120, dbp: 80'] * 2})
+        features = prepare_features(raw, pd.DataFrame({'stay_id': [0], 'past_medication': ['']}))
+        labels, proba = predict(model, features)
+        confidence = proba.max(axis=1)
         rows.append({'clinical_text':a,'everyday_text':b,'clinical_esi':int(labels[0]),
                      'everyday_esi':int(labels[1]),'same_prediction':bool(labels[0]==labels[1]),
                      'clinical_confidence':float(confidence[0]),'everyday_confidence':float(confidence[1])})
