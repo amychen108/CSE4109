@@ -5,6 +5,8 @@ import pandas as pd
 import streamlit as st
 from datetime import datetime
 
+from src.backend.predictor import predict_m5
+
 import sklearn.compose._column_transformer as column_transformer
 
 
@@ -39,6 +41,12 @@ def load_models():
                 models[name] = None
             if name != "m1":
                 st.info(f"Model {name} is unavailable: {error}")
+
+    # M5 = M4 + ESI 4 step. Without it, the app uses M4.
+    try:
+        models["m5"] = joblib.load("models/m5.pkl")
+    except Exception:
+        models["m5"] = None
     return models
 
 
@@ -121,6 +129,8 @@ def predict_triage(inputs):
                       spo2 is not None, sbp is not None, dbp is not None])
 
     model_name = select_model_name(has_demo, has_meds, has_vitals)
+    if model_name == "m4" and models.get("m5") is not None:
+        model_name = "m5"
     model = models.get(model_name)
     if model is None:
         if model_name == "m1":
@@ -146,8 +156,8 @@ def predict_triage(inputs):
     row.update(extract_med_flags(meds))
 
     # Vitals + derived
-    # The form accepts Fahrenheit; the model was trained on Celsius.
-    row["temp"] = ((temp - 32) * 5 / 9) if temp is not None else 37.0
+    # The form accepts Fahrenheit, the unit the model was trained on.
+    row["temp"] = temp if temp is not None else 98.6
     row["hr"]   = hr   if hr   is not None else 80
     row["rr"]   = rr   if rr   is not None else 16
     row["spo2"] = spo2 if spo2 is not None else 98
@@ -160,22 +170,26 @@ def predict_triage(inputs):
 
     df_row = pd.DataFrame([row])
 
-    # Predict using the tabular feature schema expected by M2-M4.
+    # Predict using the tabular feature schema expected by M2-M5.
     try:
-        raw_pred = int(model.predict(df_row)[0])
-        proba = model.predict_proba(df_row)[0]
+        if model_name == "m5":
+            pred, proba = predict_m5(model, df_row)
+            esi = int(pred[0])
+            confidence = float(proba[0, esi - 1])
+        else:
+            raw_pred = int(model.predict(df_row)[0])
+            proba = model.predict_proba(df_row)[0]
+            confidence = float(max(proba))
+
+            # Demo 2 pipelines (ColumnTransformer) use XGBoost with 0-indexed labels
+            is_demo2 = "prep" in model.named_steps
+            esi = raw_pred + 1 if is_demo2 else raw_pred
     except Exception as error:
         st.error(
             f"Model {model_name.upper()} could not process these inputs. "
             "Please check that the deployed model and scikit-learn versions match."
         )
         return None
-
-    # Demo 2 pipelines (ColumnTransformer) use XGBoost with 0-indexed labels
-    is_demo2 = "prep" in model.named_steps
-    esi = raw_pred + 1 if is_demo2 else raw_pred
-
-    confidence = float(max(proba))
 
     esi_to_app = {
         1: "emergency", 2: "emergency",
@@ -187,6 +201,7 @@ def predict_triage(inputs):
         "m2": "M2 — + Demographics",
         "m3": "M3 — + Medical History",
         "m4": "M4 — Full Personalization",
+        "m5": "M5 — Full Personalization + ESI 4",
     }
 
     return {
