@@ -1,5 +1,6 @@
 import joblib
 import math
+import os
 import re
 import pandas as pd
 import streamlit as st
@@ -42,11 +43,13 @@ def load_models():
             if name != "m1":
                 st.info(f"Model {name} is unavailable: {error}")
 
-    # M5 = M4 + ESI 4 step. Without it, the app uses M4.
-    try:
-        models["m5"] = joblib.load("models/m5.pkl")
-    except Exception:
-        models["m5"] = None
+    # M5 = M4 with class weights (its ESI 4 step is turned off). Without it, the app uses M4.
+    models["m5"] = None
+    if os.path.exists("models/m5.pkl"):
+        try:
+            models["m5"] = joblib.load("models/m5.pkl")
+        except Exception as error:
+            print(f"Model m5 is unavailable: {error}")
     return models
 
 
@@ -203,6 +206,10 @@ def predict_triage(inputs):
         "m4": "M4 — Full Personalization",
         "m5": "M5 — Full Personalization + ESI 4",
     }
+    if model_name == "m4" and os.path.exists("models/m5.pkl"):
+        model_labels["m4"] += " (m5.pkl could not be loaded)"
+    if model_name == "m5" and math.isinf(model["cutoff"]):
+        model_labels["m5"] = "M5 — Full Personalization (class-weighted)"
 
     return {
         "triage_level":  esi_to_app.get(esi, "urgent_care"),

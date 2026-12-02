@@ -78,21 +78,25 @@ Confusion matrix: `reports/baseline_confusion_matrix.png` (created by `baseline_
 
 ## Final model (M5)
 
-In Demo 2 none of the models (M1–M4) ever predicted ESI 4. M5 adds an ESI 4 step to M4: if M4 says ESI 3 and the patient's ESI 4 score is high enough, the answer becomes ESI 4. M4's ESI 1 and ESI 2 answers never change.
+In Demo 2 none of the models (M1–M4) ever predicted ESI 4, and M4 under-triaged 19.4% of test patients. **M5 is M4 retrained with class weights**, so mistakes on the rarer ESI 1 and ESI 2 patients count more. This lowers under-triage, at the cost of more over-triage.
+
+An ESI 4 step was also built on top: if the model says ESI 3 and an ESI 4 score passes a cutoff, the answer becomes ESI 4. It made 19 ESI 4 calls on validation and test, none of them right, so **it is turned off** in the final `m5.pkl`.
 
 - **Notebook:** `src/backend/model training/CSE4109final.ipynb`. Run on Colab with `triage_level.csv` and `clinical_data.csv` uploaded. It prints only aggregate numbers, plots and made-up examples.
-- **How it is chosen:** the score (M4's own probability, class-weighted XGBoost, or logistic regression) and its cutoff are picked by five-fold cross-validation on the training set, with limits on how many patients may be wrongly moved to ESI 4. Validation is a check; the test set is used once.
-- **Saved model:** put the downloaded `m5.pkl` in `models/`. The app uses M5 when at least one vital sign is entered, and M4 if `m5.pkl` is missing.
+- **How it was chosen:** the base model, the ESI 4 score and its cutoff were picked by five-fold cross-validation on the training set, with fixed limits on how many patients may be wrongly moved to ESI 4. Section 4 of the notebook lists every attempt. Validation was a check; the test set was used once.
+- **Saved model:** `models/m5.pkl`. The app uses M5 when at least one vital sign is entered, and M4 if `m5.pkl` is missing.
+- **Results files:** `reports/final/` (comparison table, ESI 4 recall, cutoff plot, confusion matrices).
 - **Evaluation:** `python evaluations/M5_eval/run_all.py`, saved to `reports/evaluations/M5_eval/`.
 
 Test set (1,373 visits, 10 of them ESI 4):
 
-| Model | Accuracy | Macro F1 | Under-triage | ESI 4 recall |
-|---|---|---|---|---|
-| M4 | 0.688 | 0.500 | 0.194 | 0.00 |
-| **M5** | _from `CSE4109final.ipynb`_ | _from `CSE4109final.ipynb`_ | _from `CSE4109final.ipynb`_ | _from `CSE4109final.ipynb`_ |
+| Model | Accuracy | Macro F1 | Under-triage | Severe under-triage | Over-triage | ESI 1 recall | ESI 2 recall | ESI 4 recall |
+|---|---|---|---|---|---|---|---|---|
+| M4 | 0.688 | 0.500 | 0.194 | 0.013 | 0.118 | 0.545 | 0.558 | 0.00 |
+| **M5 (final)** | **0.681** | **0.505** | **0.158** | **0.005** | 0.161 | **0.599** | **0.628** | 0.00 |
+| M5 + ESI 4 step (turned off) | 0.674 | 0.503 | 0.165 | 0.006 | 0.161 | 0.599 | 0.628 | 0.00 |
 
-With only 10 ESI 4 test patients, ESI 4 recall is very uncertain; the notebook reports it with a 95% confidence interval. The confidence shown for an ESI 4 answer is how often such answers were right in cross-validation.
+Severe under-triage means two or more levels too low. Under-triage and over-triage both changed significantly (McNemar, p < 0.001); accuracy did not. With only 45 ESI 4 training cases, ESI 4 could not be predicted reliably: the ESI 4 step got 0 of 19 validation and test ESI 4 patients (95% CI 0–18%).
 
 ## Using the model
 
