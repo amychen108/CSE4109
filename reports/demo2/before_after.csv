@@ -1,0 +1,31 @@
+sentence,patient,model,esi,confidence
+I'm tired,Low-risk (25 F),Baseline (Demo 1),3,0.35
+I'm tired,Low-risk (25 F),m1,3,0.487
+I'm tired,Low-risk (25 F),m2,3,0.545
+I'm tired,Low-risk (25 F),m3,3,0.548
+I'm tired,Low-risk (25 F),m4,3,0.642
+I'm tired,High-risk (78 M),Baseline (Demo 1),3,0.35
+I'm tired,High-risk (78 M),m1,3,0.487
+I'm tired,High-risk (78 M),m2,3,0.475
+I'm tired,High-risk (78 M),m3,2,0.458
+I'm tired,High-risk (78 M),m4,1,0.49
+Mild rash on left arm,Low-risk (25 F),Baseline (Demo 1),1,0.462
+Mild rash on left arm,Low-risk (25 F),m1,3,0.547
+Mild rash on left arm,Low-risk (25 F),m2,3,0.614
+Mild rash on left arm,Low-risk (25 F),m3,3,0.621
+Mild rash on left arm,Low-risk (25 F),m4,3,0.688
+Mild rash on left arm,High-risk (78 M),Baseline (Demo 1),1,0.462
+Mild rash on left arm,High-risk (78 M),m1,3,0.547
+Mild rash on left arm,High-risk (78 M),m2,3,0.548
+Mild rash on left arm,High-risk (78 M),m3,3,0.55
+Mild rash on left arm,High-risk (78 M),m4,1,0.541
+Severe chest pain and difficulty breathing,Low-risk (25 F),Baseline (Demo 1),2,0.546
+Severe chest pain and difficulty breathing,Low-risk (25 F),m1,2,0.564
+Severe chest pain and difficulty breathing,Low-risk (25 F),m2,2,0.501
+Severe chest pain and difficulty breathing,Low-risk (25 F),m3,2,0.485
+Severe chest pain and difficulty breathing,Low-risk (25 F),m4,2,0.514
+Severe chest pain and difficulty breathing,High-risk (78 M),Baseline (Demo 1),2,0.546
+Severe chest pain and difficulty breathing,High-risk (78 M),m1,2,0.564
+Severe chest pain and difficulty breathing,High-risk (78 M),m2,2,0.637
+Severe chest pain and difficulty breathing,High-risk (78 M),m3,2,0.667
+Severe chest pain and difficulty breathing,High-risk (78 M),m4,2,0.578

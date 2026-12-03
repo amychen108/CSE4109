@@ -1,0 +1,6 @@
+clinical_text,everyday_text,clinical_esi_M1,everyday_esi_M1,same_prediction_M1,clinical_confidence_M1,everyday_confidence_M1,clinical_esi_M4,everyday_esi_M4,same_prediction_M4,clinical_confidence_M4,everyday_confidence_M4
+Patient reports dyspnea and chest pain,I have chest pain and trouble breathing,2,2,True,0.4603108763694763,0.5068758726119995,3,2,False,0.4950876235961914,0.502038836479187
+Acute unilateral arm weakness,Suddenly one of my arms became weak,3,3,True,0.5186506509780884,0.4871184229850769,3,3,True,0.585900068283081,0.5908238887786865
+Patient presents with emesis and abdominal pain,My stomach hurts and I keep throwing up,3,3,True,0.7390109896659851,0.4871184229850769,3,3,True,0.8096956610679626,0.5908238887786865
+Persistent headache with nausea,I have had a headache and feel sick to my stomach,2,2,True,0.4948696792125702,0.4615237712860107,2,2,True,0.5515186190605164,0.4900721907615661
+Reports dizziness on standing,I feel lightheaded when I stand up,3,3,True,0.470096617937088,0.4871184229850769,3,3,True,0.6194474101066589,0.5908238887786865
