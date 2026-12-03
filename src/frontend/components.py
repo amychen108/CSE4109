@@ -225,23 +225,40 @@ def predict_triage(inputs):
 # Input Form
 # ─────────────────────────────────────────────
 def render_form():
-    st.markdown("#### 📝 Describe Your Symptoms")
-    st.caption(
-        "Start with your symptoms. Optionally add patient information, "
-        "medical history, or vital signs for a more personalized recommendation."
+    st.markdown(
+        """
+        <div style="margin:.15rem 0 .65rem 0;">
+          <div style="font-size:.72rem; text-transform:uppercase; letter-spacing:.12em;
+                      color:#8492a6; font-weight:800;">Symptom intake</div>
+          <div style="font-size:1.38rem; font-weight:800; color:#17243a; margin-top:.18rem;
+                      ">Describe the situation</div>
+          <div style="font-size:.9rem; color:#68758a; margin-top:.25rem;">
+            Begin with symptoms. Optional details help personalize the result.
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     with st.form(key="symptom_form", clear_on_submit=False):
         # ── Required: symptoms ──
         symptoms = st.text_area(
-            "Your symptoms *",
-            placeholder="e.g., I've had a severe headache for two days, "
-                        "along with nausea and sensitivity to light.",
-            height=140,
+            "What symptoms are present? *",
+            placeholder="Example: A sudden, severe headache with nausea and sensitivity to light...",
+            height=145,
+        )
+
+        st.markdown(
+            """
+            <div style="font-size:.72rem; text-transform:uppercase; letter-spacing:.12em;
+                        color:#8492a6; font-weight:800; margin:.85rem 0 -.15rem 0;
+                        ">Optional context</div>
+            """,
+            unsafe_allow_html=True,
         )
 
         # ── Optional: demographics ──
-        with st.expander("👤 Patient Information (optional)"):
+        with st.expander("Patient details"):
             c1, c2 = st.columns(2)
             with c1:
                 age = st.number_input(
@@ -250,45 +267,52 @@ def render_form():
                     help="Leave empty if you prefer not to say",
                 )
             with c2:
-                gender = st.selectbox(
-                    "Gender", ["", "Female", "Male", "Other"], index=0,
+                gender_choice = st.radio(
+                    "Gender",
+                    ["Prefer not to say", "Female", "Male", "Other"],
+                    index=0,
+                    horizontal=True,
                 )
-            race = st.selectbox(
-                "Race", ["", "WHITE", "BLACK", "ASIAN",
-                         "HISPANIC", "OTHER"], index=0,
+            race_choice = st.radio(
+                "Race",
+                ["Prefer not to say", "WHITE", "BLACK", "ASIAN", "HISPANIC", "OTHER"],
+                index=0,
+                horizontal=True,
             )
 
+            gender = None if gender_choice == "Prefer not to say" else gender_choice
+            race = None if race_choice == "Prefer not to say" else race_choice
+
         # ── Optional: medical history ──
-        with st.expander("💊 Medical History (optional)"):
+        with st.expander("Medication history"):
             meds = st.text_area(
-                "Past or current medications (one per line)",
-                placeholder="e.g.,\nMetoprolol 50mg daily\n"
-                            "Atorvastatin 20mg\nInsulin sliding scale",
+                "Current medications",
+                placeholder="Example:\nMetoprolol 50 mg daily\nAtorvastatin 20 mg",
                 height=100,
             )
 
         # ── Optional: vitals ──
-        with st.expander("🩺 Vital Signs (optional)"):
-            st.caption("Leave any field blank if you do not know it.")
+        with st.expander("Vital signs"):
+            st.caption("Enter only values you know; blanks use neutral reference values.")
             c1, c2, c3 = st.columns(3)
             with c1:
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>Temperature (°F)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>Temperature (°F)</div>", unsafe_allow_html=True)
                 temp = st.text_input("Temperature", label_visibility="collapsed", key="temperature_input")
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>Heart Rate (bpm)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>Heart rate (bpm)</div>", unsafe_allow_html=True)
                 hr = st.text_input("Heart Rate", label_visibility="collapsed", key="heart_rate_input")
             with c2:
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>Resp. Rate<br>(breaths/min)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>Respiratory rate</div>", unsafe_allow_html=True)
                 rr = st.text_input("Resp. Rate", label_visibility="collapsed", key="resp_rate_input")
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>SpO₂<br>(%)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>SpO₂ (%)</div>", unsafe_allow_html=True)
                 spo2 = st.text_input("SpO₂", label_visibility="collapsed", key="spo2_input")
             with c3:
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>Systolic BP (mmHg)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>Systolic BP</div>", unsafe_allow_html=True)
                 sbp = st.text_input("Systolic BP", label_visibility="collapsed", key="sbp_input")
-                st.markdown("<div style='height: 2.5rem; display: flex; align-items: center;'>Diastolic BP (mmHg)</div>", unsafe_allow_html=True)
+                st.markdown("<div style='height:2.35rem;display:flex;align-items:center;font-size:.84rem;'>Diastolic BP</div>", unsafe_allow_html=True)
                 dbp = st.text_input("Diastolic BP", label_visibility="collapsed", key="dbp_input")
 
         submitted = st.form_submit_button(
-            "Get Triage Recommendation",
+            "Analyze & recommend  →",
             type="primary",
             use_container_width=True,
         )
@@ -332,81 +356,88 @@ def render_form():
 # Results
 # ─────────────────────────────────────────────
 def render_results(prediction, submission_count):
+    st.markdown(
+        """
+        <div style="margin:.15rem 0 .65rem 0;">
+          <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;
+                      color:#8492a6;font-weight:800;">Clinical review</div>
+          <div style="font-size:1.38rem;font-weight:800;color:#17243a;margin-top:.18rem;
+                      ">Triage recommendation</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     if not prediction:
-        st.markdown("#### 📋 Triage Recommendation")
-        st.info(
-            "👈 Enter your symptoms on the left and click "
-            "**Get Triage Recommendation** to see your result here."
+        st.markdown(
+            """
+            <div style="min-height:390px;border:1.5px dashed #ccd8e5;border-radius:16px;
+                        background:rgba(255,255,255,.72);display:flex;align-items:center;
+                        justify-content:center;text-align:center;padding:2rem;">
+              <div>
+                <div style="width:58px;height:58px;border-radius:18px;margin:0 auto 1rem;
+                            background:#edf5f7;color:#1d5e7a;font-size:1.75rem;
+                            display:flex;align-items:center;justify-content:center;">⌁</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#2f4057;">Ready for a new assessment</div>
+                <div style="max-width:270px;margin:.45rem auto 0;color:#7a8798;
+                            font-size:.88rem;line-height:1.55;">
+                  Describe the symptoms and submit the form to generate a triage recommendation.
+                </div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
         return
 
     triage_levels = {
-        "self_care":   {"label": "Self-Care",   "emoji": "🟢",
-                        "advice": "Manage at home with rest and over-the-counter remedies.",
-                        "color": "#28a745"},
-        "doctor":      {"label": "See a Doctor", "emoji": "🟡",
-                        "advice": "Schedule an appointment with your primary care physician.",
-                        "color": "#ffc107"},
-        "urgent_care": {"label": "Urgent Care",  "emoji": "🟠",
-                        "advice": "Visit urgent care within 24 hours.",
-                        "color": "#fd7e14"},
-        "emergency":   {"label": "Emergency",    "emoji": "🔴",
-                        "advice": "Seek emergency medical care immediately.",
-                        "color": "#dc3545"},
+        "self_care": {"label": "Self-Care", "advice": "Manage at home and monitor symptoms.", "color": "#239b78", "soft": "#edf8f4", "icon": "✓"},
+        "doctor": {"label": "See a Doctor", "advice": "Schedule an appointment with a qualified provider.", "color": "#b58416", "soft": "#fff8e5", "icon": "!"},
+        "urgent_care": {"label": "Urgent Care", "advice": "Seek an in-person clinical evaluation within 24 hours.", "color": "#dd741f", "soft": "#fff3e8", "icon": "!"},
+        "emergency": {"label": "Emergency", "advice": "Seek emergency medical care immediately.", "color": "#d84d4d", "soft": "#fff0f0", "icon": "!"},
     }
 
-    urgency_names = {1: "Immediate", 2: "High", 3: "Moderate",
-                     4: "Low", 5: "Very Low"}
-
-    level      = prediction.get("triage_level", "urgent_care")
-    info       = triage_levels[level]
-    esi        = prediction.get("esi_score", 3)
-    urgency    = urgency_names.get(esi, "Moderate")
+    urgency_names = {1: "Immediate", 2: "High", 3: "Moderate", 4: "Low", 5: "Very Low"}
+    level = prediction.get("triage_level", "urgent_care")
+    info = triage_levels[level]
+    esi = prediction.get("esi_score", 3)
+    urgency = urgency_names.get(esi, "Moderate")
     confidence = prediction.get("confidence", 0.0)
 
-    # ── New result indicator ──
     st.markdown(
         f"""
-        <div style="color: #28a745; font-size: 0.85rem;
-                    font-weight: 600; margin-bottom: 0.5rem;">
-            ✅ New result · #{submission_count} · {prediction.get('timestamp', '')}
+        <div style="border:1px solid {info['color']}33;background:{info['soft']};border-radius:16px;
+                    padding:1.25rem 1.35rem;margin-bottom:.75rem;box-shadow:0 8px 22px rgba(31,54,78,.05);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+            <div style="display:flex;align-items:center;gap:.85rem;">
+              <div style="width:46px;height:46px;border-radius:14px;background:{info['color']};color:white;
+                          display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:900;
+                          ">{info['icon']}</div>
+              <div>
+                <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.11em;
+                            color:{info['color']};font-weight:850;">Recommended level</div>
+                <div style="font-size:1.55rem;font-weight:850;color:#17243a;margin-top:.12rem;">{info['label']}</div>
+              </div>
+            </div>
+            <div style="border:1px solid {info['color']}55;border-radius:999px;padding:.38rem .65rem;
+                        color:{info['color']};font-size:.76rem;font-weight:850;white-space:nowrap;">ESI {esi}</div>
+          </div>
+          <div style="margin-top:.85rem;color:#536276;font-size:.92rem;line-height:1.55;">{info['advice']}</div>
         </div>
+        <div style="color:#2f9b72;font-size:.78rem;font-weight:750;margin:.15rem 0 .7rem;
+                    ">● Assessment #{submission_count} · {prediction.get('timestamp', '')}</div>
         """,
         unsafe_allow_html=True,
     )
 
-    # ── Result card ──
-    st.markdown(
-        f"""
-        <div style="border-left: 6px solid {info['color']};
-                    background-color: #f8f9fa; border-radius: 8px;
-                    padding: 1.25rem 1.5rem; margin-bottom: 1rem;">
-            <h2 style="margin: 0; color: {info['color']}; font-size: 1.7rem;">
-                {info['emoji']} {info['label']}
-            </h2>
-            <p style="margin: 0.6rem 0 0 0; color: #333; font-size: 1.05rem;">
-                {info['advice']}
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # ── Metrics ──
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
             f"""
-            <div style="background-color: #ffffff; border: 1px solid #e0e0e0;
-                        border-radius: 8px; padding: 0.9rem 1rem; text-align: center;">
-                <div style="font-size: 0.8rem; color: #666;
-                            text-transform: uppercase; letter-spacing: 0.5px;">
-                    Urgency
-                </div>
-                <div style="font-size: 1.4rem; font-weight: 700;
-                            color: {info['color']}; margin-top: 0.25rem;">
-                    {urgency}
-                </div>
+            <div style="background:white;border:1px solid #dde5ee;border-radius:12px;padding:.85rem 1rem;
+                        height:92px;">
+              <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#8492a6;font-weight:800;">Urgency</div>
+              <div style="font-size:1.22rem;font-weight:850;color:{info['color']};margin-top:.35rem;">{urgency}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -414,28 +445,20 @@ def render_results(prediction, submission_count):
     with c2:
         st.markdown(
             f"""
-            <div style="background-color: #ffffff; border: 1px solid #e0e0e0;
-                        border-radius: 8px; padding: 0.9rem 1rem; text-align: center;">
-                <div style="font-size: 0.8rem; color: #666;
-                            text-transform: uppercase; letter-spacing: 0.5px;">
-                    Confidence
-                </div>
-                <div style="font-size: 1.4rem; font-weight: 700;
-                            color: #333; margin-top: 0.25rem;">
-                    {confidence:.0%}
-                </div>
+            <div style="background:white;border:1px solid #dde5ee;border-radius:12px;padding:.85rem 1rem;
+                        height:92px;">
+              <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#8492a6;font-weight:800;">Model confidence</div>
+              <div style="font-size:1.22rem;font-weight:850;color:#17243a;margin-top:.35rem;">{confidence:.0%}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # ── Model badge ──
     st.markdown(
         f"""
-        <div style="margin-top: 0.75rem; padding: 0.5rem 0.75rem;
-                    background-color: #e8f4f8; border-radius: 6px;
-                    font-size: 0.85rem; color: #333;">
-            <strong>Model used:</strong> {prediction.get('model_type', 'M1 — Baseline')}
+        <div style="margin-top:.75rem;padding:.72rem .82rem;background:#eef5f7;border:1px solid #dceaf0;
+                    border-radius:10px;font-size:.82rem;color:#4d6172;">
+          <span style="font-weight:850;color:#183b56;">Model:</span> {prediction.get('model_type', 'M1 — Baseline')}
         </div>
         """,
         unsafe_allow_html=True,

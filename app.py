@@ -1,6 +1,7 @@
 import streamlit as st
 from src.frontend.layout import render_layout
 from src.frontend.components import render_form, render_results
+from src.frontend.styles import apply_custom_css
 
 
 def main():
@@ -9,6 +10,8 @@ def main():
         page_icon="🩺",
         layout="wide",
     )
+
+    apply_custom_css()
 
     # Initialize session state
     if "prediction" not in st.session_state:
@@ -19,7 +22,7 @@ def main():
     render_layout()
 
     # Two-column layout: input on left, results on right
-    col_left, col_right = st.columns([1, 1], gap="large")
+    col_left, col_right = st.columns([1.08, 0.92], gap="large")
 
     with col_left:
         render_form()
