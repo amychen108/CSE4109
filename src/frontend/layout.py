@@ -19,9 +19,6 @@ def render_layout():
                                 text-transform:uppercase;">AI triage research</div>
                 </div>
             </div>
-            <div style="border:1px solid #dbe5ee; background:#ffffff; border-radius:999px;
-                        padding:.45rem .75rem; color:#526579; font-size:.78rem; font-weight:700;
-                        box-shadow:0 5px 14px rgba(31,54,78,.05);">● &nbsp; Research demo</div>
         </div>
         """,
         unsafe_allow_html=True,

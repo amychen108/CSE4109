@@ -28,8 +28,16 @@ def apply_custom_css():
         }
 
         [data-testid="stHeader"] {
-            background: rgba(255, 255, 255, 0.92) !important;
-            border-bottom: 1px solid #dde5ee;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            visibility: hidden !important;
+        }
+
+        [data-testid="stToolbar"] {
+            display: none !important;
         }
 
         [data-testid="stSidebar"] {

@@ -275,13 +275,20 @@ def render_form():
                 )
             race_choice = st.radio(
                 "Race",
-                ["Prefer not to say", "WHITE", "BLACK", "ASIAN", "HISPANIC", "OTHER"],
+                ["Prefer not to say", "White", "Black", "Asian", "Hispanic", "Other"],
                 index=0,
                 horizontal=True,
             )
 
             gender = None if gender_choice == "Prefer not to say" else gender_choice
-            race = None if race_choice == "Prefer not to say" else race_choice
+            race_map = {
+                "White": "WHITE",
+                "Black": "BLACK",
+                "Asian": "ASIAN",
+                "Hispanic": "HISPANIC",
+                "Other": "OTHER",
+            }
+            race = None if race_choice == "Prefer not to say" else race_map[race_choice]
 
         # ── Optional: medical history ──
         with st.expander("Medication history"):
